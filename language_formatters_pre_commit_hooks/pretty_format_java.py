@@ -1,6 +1,6 @@
 import argparse
 import sys
-import typing
+from argparse import Namespace
 
 import requests
 from packaging.version import Version
@@ -15,25 +15,20 @@ from language_formatters_pre_commit_hooks.utils import run_command
 
 
 def _download_google_java_formatter_jar(version: str) -> str:  # pragma: no cover
-    def get_urls(_version: str) -> typing.List[str]:
+    def get_urls(_version: str) -> list[str]:
         # Links extracted from https://github.com/google/google-java-format/
         return [
-            "https://github.com/google/google-java-format/releases/download/"
-            "v{version}/google-java-format-{version}-all-deps.jar".format(
-                version=_version,
-            ),
+            f"https://github.com/google/google-java-format/releases/download/v{_version}/google-java-format-{_version}-all-deps.jar",
             # Versions older than 1.10 have a different template
             "https://github.com/google/google-java-format/releases/download/"
-            "google-java-format-{version}/google-java-format-{version}-all-deps.jar".format(
-                version=_version,
-            ),
+            f"google-java-format-{_version}/google-java-format-{_version}-all-deps.jar",
         ]
 
     possible_urls = get_urls(version)
     try:
         for url_to_download in possible_urls:
             try:
-                return download_url(url_to_download, "google-java-formatter{version}.jar".format(version=version))
+                return download_url(url_to_download, f"google-java-formatter{version}.jar")
             except requests.HTTPError as e:
                 if e.response is None or e.response.status_code != 404:
                     # If the url was not found then move forward with the next links
@@ -42,29 +37,26 @@ def _download_google_java_formatter_jar(version: str) -> str:  # pragma: no cove
         raise RuntimeError("Failed to load any of the provided links")
     except:  # noqa: E722 (allow usage of bare 'except')
         raise RuntimeError(
-            "Failed to download any of: {urls}. Probably the requested version, "
+            "Fai:led to download any of: {urls}. Probably the requested version, "
             "{version}, is not valid or you have some network issue.".format(
                 urls=", ".join(possible_urls),
                 version=version,
             ),
-        )
+        ) from None
 
 
 def _download_palantir_java_formatter_jar(version: str) -> str:  # pragma: no cover
-    def get_urls(_version: str) -> typing.List[str]:
+    def get_urls(_version: str) -> list[str]:
         # Links extracted from https://github.com/jsonschema2dataclass/palantir-cli
         return [
-            "https://github.com/jsonschema2dataclass/palantir-cli/releases/download/"
-            "{version}/palantir-cli-{version}-standalone.jar".format(
-                version=_version,
-            ),
+            f"https://github.com/jsonschema2dataclass/palantir-cli/releases/download/{_version}/palantir-cli-{_version}-standalone.jar",
         ]
 
     possible_urls = get_urls(version)
     try:
         for url_to_download in possible_urls:
             try:
-                return download_url(url_to_download, "palantir-java-formatter{version}.jar".format(version=version))
+                return download_url(url_to_download, f"palantir-java-formatter{version}.jar")
             except requests.HTTPError as e:
                 if e.response is None or e.response.status_code != 404:
                     # If the url was not found then move forward with the next links
@@ -78,11 +70,11 @@ def _download_palantir_java_formatter_jar(version: str) -> str:  # pragma: no co
                 urls=", ".join(possible_urls),
                 version=version,
             ),
-        )
+        ) from None
 
 
 @java_required
-def pretty_format_java(argv: typing.Optional[typing.List[str]] = None) -> int:
+def pretty_format_java(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     google_formatter = parser.add_mutually_exclusive_group()
     google_formatter.add_argument(
@@ -95,7 +87,11 @@ def pretty_format_java(argv: typing.Optional[typing.List[str]] = None) -> int:
         "--google-java-formatter-jar",
         dest="google_java_formatter_jar",
         default=None,
-        help="Path to Google Java Formatter jar file. Will be downloaded if not defined. Note that --google-java-formatter-version will be ignored if this parameter is defined (default: %(default)).",
+        help=(
+            "Path to Google Java Formatter jar file. Will be downloaded if not defined."
+            + " Note that --google-java-formatter-version will be ignored if this parameter is defined"
+            + " (default: %(default))."
+        ),
     )
     palantir_formatter = parser.add_mutually_exclusive_group()
     palantir_formatter.add_argument(
@@ -108,7 +104,11 @@ def pretty_format_java(argv: typing.Optional[typing.List[str]] = None) -> int:
         "--palantir-java-formatter-jar",
         dest="palantir_java_formatter_jar",
         default=None,
-        help="Path to Palantir Java Formatter jar file. Will be downloaded if not defined. Note that --palantir-java-formatter-version will be ignored if this parameter is defined (default: %(default)).",
+        help=(
+            "Path to Palantir Java Formatter jar file. Will be downloaded if not defined."
+            + " Note that --palantir-java-formatter-version will be ignored if this parameter is defined"
+            + " (default: %(default))."
+        ),
     )
     parser.add_argument(
         "--palantir",
@@ -144,12 +144,18 @@ def pretty_format_java(argv: typing.Optional[typing.List[str]] = None) -> int:
         return format_google(args)
 
 
-def format_google(args):
+def format_google(args: Namespace) -> int:
     # Google Java Formatter 1.10+ does support Java 16+, before that version
     # the tool can only be executed on Java up to version 15.
     # Context: https://github.com/google/google-java-format/releases/tag/v1.10.0
     if Version(args.google_java_formatter_version) <= Version("1.9"):
         assert_max_jdk_version(Version("16.0"), inclusive=False)  # pragma: no cover
+
+    # Older google-java-format versions (<1.27.0) access javac's
+    # Log$DeferredDiagnosticHandler.getDiagnostics() with a Queue return type,
+    # causing NoSuchMethodError on JDK 25+.
+    if Version(args.google_java_formatter_version) < Version("1.27.0"):  # pragma: no cover
+        assert_max_jdk_version(Version("25.0"), inclusive=False)  # pragma: no cover
 
     if args.google_java_formatter_jar is None:
         google_java_formatter_jar = _download_google_java_formatter_jar(
@@ -200,7 +206,7 @@ def format_google(args):
     return 0 if status == 0 else 1
 
 
-def format_palantir(args):
+def format_palantir(args: Namespace) -> int:
     # Palantir Java Formatter starting from 2.0.0 does not support Java 1.8,
     # before that version the tool can only be executed on Java up to version 20.
     # Context: https://github.com/palantir/palantir-java-format/releases/tag/v2.0.0

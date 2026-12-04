@@ -2,7 +2,6 @@ import argparse
 import io
 import re
 import sys
-import typing
 from sys import maxsize
 
 from ruamel.yaml import YAML
@@ -30,7 +29,7 @@ def _process_single_document(document: str, yaml: YAML) -> str:
         return str(document)
 
 
-def pretty_format_yaml(argv: typing.Optional[typing.List[str]] = None) -> int:
+def pretty_format_yaml(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--autofix",
@@ -73,17 +72,17 @@ def pretty_format_yaml(argv: typing.Optional[typing.List[str]] = None) -> int:
     status = 0
 
     if args.indent < 0:  # pragma: no cover
-        print("indent argument ({}) cannot be negative. Defaulting it to 2".format(args.indent), file=sys.stderr)
+        print(f"indent argument ({args.indent}) cannot be negative. Defaulting it to 2", file=sys.stderr)
         args.indent = 2
     if args.offset < 0:  # pragma: no cover
-        print("offset argument ({}) cannot be negative. Defaulting it to 0".format(args.offset), file=sys.stderr)
+        print(f"offset argument ({args.offset}) cannot be negative. Defaulting it to 0", file=sys.stderr)
         args.offset = 0
 
     yaml = YAML()
     yaml.indent(mapping=args.indent, sequence=args.indent + args.offset, offset=args.offset)
     yaml.preserve_quotes = args.preserve_quotes
     # Prevent ruamel.yaml to wrap yaml lines
-    yaml.width = args.line_width  # type: ignore  # mypy recognise yaml.width as None
+    yaml.width = args.line_width  # mypy recognise yaml.width as None
 
     separator = "---\n"
 
@@ -116,17 +115,17 @@ def pretty_format_yaml(argv: typing.Optional[typing.List[str]] = None) -> int:
             pretty_content += separator.join(pretty_docs)
 
             if string_content != pretty_content:
-                print("File {} is not pretty-formatted".format(yaml_file))
+                print(f"File {yaml_file} is not pretty-formatted")
 
                 if args.autofix:
-                    print("Fixing file {}".format(yaml_file))
+                    print(f"Fixing file {yaml_file}")
                     with open(yaml_file, "w", encoding="UTF-8") as output_file:
                         output_file.write(str(pretty_content))
 
                 status = 1
         except BaseException as e:  # pragma: no cover
             print(
-                "Input File {} is not a valid YAML file, consider using check-yaml: {}".format(yaml_file, e),
+                f"Input File {yaml_file} is not a valid YAML file, consider using check-yaml: {e}",
             )
             return 1
 

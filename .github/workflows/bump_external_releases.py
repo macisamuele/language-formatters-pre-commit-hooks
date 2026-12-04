@@ -6,10 +6,6 @@ from pathlib import Path
 from urllib.request import urlopen
 
 
-if sys.version_info < (3, 6):
-    raise RuntimeError("Script build to support Python3.6+ only. Sorry ;(")
-
-
 def bump_release(github_project, tool_name):
     print(f"Checking for {tool_name} updates")
     try:
@@ -35,7 +31,7 @@ def bump_release(github_project, tool_name):
     def call(*args):
         print(f"Executing: {args}")
         try:
-            subprocess.check_call(args=args, stdout=subprocess.PIPE)  # nosec: disable=B603
+            subprocess.check_call(args=args, stdout=subprocess.PIPE)  # nosec: disable=B603  # noqa: S603
         except subprocess.CalledProcessError as e:
             print(f"Failed to run {args}\nstdout: {e.stdout}\nstderr: {e.stderr}", file=sys.stderr)
             raise
