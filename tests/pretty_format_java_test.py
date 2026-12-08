@@ -61,8 +61,8 @@ def test__download_palantir_java_formatter_jar(ensure_download_possible, version
         pytest.param(
             [
                 "pretty-formatted.java",
-                "--google-java-formatter-version=1.21.0",
-                "--formatter-jar-checksum=1e69f8b63c39a5124a8efb7bad213eb9ac03944339eb9580ae210b0c60565d9b",
+                "--google-java-formatter-version=1.37.0",
+                "--formatter-jar-checksum=834b2a0c38cb774953322a84b5ca3f2f40dd3156650b3cd44d3b744345962f7a",
             ],
             0,
             id="valid checksum",
@@ -70,7 +70,7 @@ def test__download_palantir_java_formatter_jar(ensure_download_possible, version
         pytest.param(
             [
                 "pretty-formatted.java",
-                "--google-java-formatter-version=1.21.0",
+                "--google-java-formatter-version=1.37.0",
                 "--formatter-jar-checksum=2d32af8ef04ffbf0ae77fc7953e86871b85143b29d51f9794466842f68f5fb48",
             ],
             1,
@@ -102,6 +102,12 @@ def test_palantir_pretty_format_java(undecorate_method, cli_args, expected_retva
 def test_google_pretty_format_java_up_to_1_9_is_not_allowed_on_jdk_16_and_above(undecorate_method):
     with pytest.raises(ToolNotInstalled, match="JRE: version < 16.0 is required to run this pre-commit hook."):
         undecorate_method(["--google-java-formatter-version=1.9", "pretty-formatted.java"])
+
+
+@pytest.mark.skipif(condition=get_jdk_version() < Version("25"), reason="Skipping test because it requires Java JDK 25+")
+def test_google_pretty_format_java_below_1_27_0_is_not_allowed_on_jdk_25_and_above(undecorate_method):
+    with pytest.raises(ToolNotInstalled, match="JRE: version < 25.0 is required to run this pre-commit hook."):
+        undecorate_method(["--google-java-formatter-version=1.21.0", "pretty-formatted.java"])
 
 
 @pytest.mark.skipif(condition=get_jdk_version() >= Version("16"), reason="Skipping test because it requires Java JDK before 16")

@@ -143,8 +143,8 @@ def assert_max_jdk_version(version: Version, *, inclusive: bool = False) -> None
     _ToolRequired(
         tool_name=tool_name,
         check_command=lambda extras: bool(
-            extras and (get_jdk_version() <= extras["max_sdk"] if inclusive else get_jdk_version() < extras["max_sdk"])
+            extras and (get_jdk_version() <= extras["max_jdk"] if inclusive else get_jdk_version() < extras["max_jdk"])
         ),
         download_install_url="https://www.java.com/en/download/",
-        extras={"max_sdk": version},
+        extras={"max_jdk": version},
     ).assert_tool_installed()

@@ -17,8 +17,8 @@ jobs:
       matrix:
         os: [macos-latest, ubuntu-latest, windows-latest]
 
-        golang_version: [1.22.5]
-        java_version: ['21']
+        golang_version: [1.27.4]
+        java_version: ['25']
         python_version: ['3.10', '3.11', '3.12', '3.13', '3.14']
         rust_version: [stable]
 
@@ -45,9 +45,9 @@ jobs:
         toolchain: ${{ matrix.rust_version }}
         components: rustfmt
     - name: Setup Java
-      uses: actions/setup-java@v5.7.0
+      uses: actions/setup-java@v6
       with:
-        distribution: adopt
+        distribution: temurin
         java-version: ${{ matrix.java_version }}
     - name: Set up Go
       uses: actions/setup-go@v7

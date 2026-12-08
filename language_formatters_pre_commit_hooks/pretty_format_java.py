@@ -151,6 +151,12 @@ def format_google(args):
     if Version(args.google_java_formatter_version) <= Version("1.9"):
         assert_max_jdk_version(Version("16.0"), inclusive=False)  # pragma: no cover
 
+    # Older google-java-format versions (<1.27.0) access javac's
+    # Log$DeferredDiagnosticHandler.getDiagnostics() with a Queue return type,
+    # causing NoSuchMethodError on JDK 25+.
+    if Version(args.google_java_formatter_version) < Version("1.27.0"):  # pragma: no cover
+        assert_max_jdk_version(Version("25.0"), inclusive=False)  # pragma: no cover
+
     if args.google_java_formatter_jar is None:
         google_java_formatter_jar = _download_google_java_formatter_jar(
             args.google_java_formatter_version,
