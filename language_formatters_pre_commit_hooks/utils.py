@@ -4,28 +4,24 @@ import shutil
 import subprocess  # nosec B404 B603
 import sys
 import tempfile
-import typing
 from urllib.parse import urlparse
 
 import requests
 
 
-def run_command(*command: str) -> typing.Tuple[int, str, str]:
+def run_command(*command: str) -> tuple[int, str, str]:
     print(
-        "[cwd={cwd}] Run command: {command}".format(
-            command=command,
-            cwd=os.getcwd(),
-        ),
+        f"[cwd={os.getcwd()}] Run command: {command}",
         file=sys.stderr,
     )
 
-    result = subprocess.run(command, capture_output=True)  # nosec: disable=B603
+    result = subprocess.run(command, capture_output=True)  # nosec: disable=B603 # noqa: S603
     return_code = result.returncode
     stdout = result.stdout.decode("utf-8")
     stderr = result.stderr.decode("utf-8")
 
     print(
-        "[return_code={return_code}] | {output}\n\tstderr: {err}".format(return_code=return_code, output=stdout, err=stderr),
+        f"[return_code={return_code}] | {stdout}\n\tstderr: {stderr}",
         file=sys.stderr,
     )
     return return_code, stdout, stderr
@@ -43,7 +39,7 @@ def _base_directory() -> str:
     )
 
 
-def download_url(url: str, file_name: typing.Optional[str] = None) -> str:
+def download_url(url: str, file_name: str | None = None) -> str:
     base_directory = _base_directory()
 
     final_file = os.path.join(
@@ -61,13 +57,13 @@ def download_url(url: str, file_name: typing.Optional[str] = None) -> str:
         # via `pre-commit` as it would ensure that the directories
         # are present
         print(
-            "Unexisting base directory ({base_directory}). Creating it".format(base_directory=base_directory),
+            f"Unexisting base directory ({base_directory}). Creating it",
             file=sys.stderr,
         )
         os.makedirs(base_directory)
 
-    print("Downloading {url}".format(url=url), file=sys.stderr)
-    r = requests.get(url, stream=True)  # nosec B113/request_without_timeout: intentional to avoid issues on slow connections
+    print(f"Downloading {url}", file=sys.stderr)
+    r = requests.get(url, stream=True)  # nosec B113/request_without_timeout: intentional to avoid issues on slow connections  # noqa: S113
     r.raise_for_status()
     with tempfile.NamedTemporaryFile(dir=base_directory, delete=False) as tmp_file:  # Not delete because we're renaming it
         tmp_file_name = tmp_file.name

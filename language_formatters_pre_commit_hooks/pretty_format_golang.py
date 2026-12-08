@@ -1,12 +1,11 @@
 import argparse
 import sys
-import typing
 
 from language_formatters_pre_commit_hooks.pre_conditions import golang_required
 from language_formatters_pre_commit_hooks.utils import run_command
 
 
-def _get_eol_attribute() -> typing.Optional[str]:
+def _get_eol_attribute() -> str | None:
     """
     Retrieve eol attribute defined for golang files
     The method will return None in case of any error interacting with git
@@ -21,16 +20,14 @@ def _get_eol_attribute() -> typing.Optional[str]:
         return eol
     except:  # noqa: E722 (allow usage of bare 'except')
         print(
-            "`git check-attr` output is not consistent to `<filename>\0<key>\0<value>\0` format: {output}".format(
-                output=output,
-            ),
+            f"`git check-attr` output is not consistent to `<filename>\0<key>\0<value>\0` format: {output}",
             file=sys.stderr,
         )
         return None
 
 
 @golang_required
-def pretty_format_golang(argv: typing.Optional[typing.List[str]] = None) -> int:
+def pretty_format_golang(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--autofix",

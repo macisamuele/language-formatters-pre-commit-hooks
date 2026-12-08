@@ -15,41 +15,31 @@ from language_formatters_pre_commit_hooks.utils import run_command
 def _download_ktlint_formatter_jar(version: str) -> str:  # pragma: no cover
     def get_url(_version: str) -> str:
         # Links extracted from https://github.com/pinterest/ktlint/
-        return "https://github.com/pinterest/ktlint/releases/download/{version}/ktlint".format(
-            version=_version,
-        )
+        return f"https://github.com/pinterest/ktlint/releases/download/{_version}/ktlint"
 
     url_to_download = get_url(version)
     try:
-        return download_url(get_url(version), "ktlint{version}.jar".format(version=version))
+        return download_url(get_url(version), f"ktlint{version}.jar")
     except:  # noqa: E722 (allow usage of bare 'except')
         raise RuntimeError(
-            "Failed to download {url}. Probably the requested version, {version}, is "
-            "not valid or you have some network issue.".format(
-                url=url_to_download,
-                version=version,
-            ),
-        )
+            f"Failed to download {url_to_download}. Probably the requested version, {version}, is not valid or you have some network issue.",
+        ) from None
 
 
 def _download_ktfmt_formatter_jar(version: str) -> str:  # pragma: no cover
     major, minor = map(int, version.split("."))
     # In version 0.55, ktfmt change the naming of the far jar from `-jar-with-dependencies.jar` to `-with-dependencies.jar`.
     if Version(version) < Version("0.55"):
-        url = "https://repo1.maven.org/maven2/com/facebook/ktfmt/{version}/ktfmt-{version}-jar-with-dependencies.jar".format(
-            version=version,
-        )
+        url = f"https://repo1.maven.org/maven2/com/facebook/ktfmt/{version}/ktfmt-{version}-jar-with-dependencies.jar"
     else:
-        url = "https://repo1.maven.org/maven2/com/facebook/ktfmt/{version}/ktfmt-{version}-with-dependencies.jar".format(
-            version=version,
-        )
+        url = f"https://repo1.maven.org/maven2/com/facebook/ktfmt/{version}/ktfmt-{version}-with-dependencies.jar"
 
     try:
         return download_url(url)
     except:  # noqa: E722 (allow usage of bare 'except')
         raise RuntimeError(
-            f"Failed to download {url}. Probably the requested version, {version}" ", is not valid or you have some network issue."
-        )
+            f"Failed to download {url}. Probably the requested version, {version}, is not valid or you have some network issue."
+        ) from None
 
 
 def _fix_paths(paths: typing.Iterable[str]) -> typing.Iterable[str]:
@@ -60,7 +50,7 @@ def _fix_paths(paths: typing.Iterable[str]) -> typing.Iterable[str]:
 
 
 @java_required
-def pretty_format_kotlin(argv: typing.Optional[typing.List[str]] = None) -> int:
+def pretty_format_kotlin(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--autofix",
@@ -120,9 +110,7 @@ def pretty_format_kotlin(argv: typing.Optional[typing.List[str]] = None) -> int:
         return run_ktlint(jar, args.formatter_jar_checksum, args.filenames, args.autofix)
 
 
-def run_ktfmt(
-    jar: str, checksum: typing.Optional[str], filenames: typing.Iterable[str], ktfmt_style: typing.Optional[str], autofix: bool
-) -> int:
+def run_ktfmt(jar: str, checksum: str | None, filenames: typing.Iterable[str], ktfmt_style: str | None, autofix: bool) -> int:
     if checksum and not does_checksum_match(jar, checksum):
         return 1
 
@@ -142,7 +130,7 @@ def run_ktfmt(
     return return_code
 
 
-def run_ktlint(jar: str, checksum: typing.Optional[str], filenames: typing.Iterable[str], autofix: bool) -> int:
+def run_ktlint(jar: str, checksum: str | None, filenames: typing.Iterable[str], autofix: bool) -> int:
     if checksum and not does_checksum_match(jar, checksum):
         return 1
 
@@ -168,12 +156,12 @@ def run_ktlint(jar: str, checksum: typing.Optional[str], filenames: typing.Itera
         *_fix_paths(filenames),
     )
 
-    not_pretty_formatted_files: typing.Set[str] = set()
+    not_pretty_formatted_files: set[str] = set()
     if return_code != 0:
         not_pretty_formatted_files.update(item["file"] for item in json.loads(stdout))
 
         if autofix:
-            print("Running ktlint format on {}".format(not_pretty_formatted_files))
+            print(f"Running ktlint format on {not_pretty_formatted_files}")
             run_command(
                 "java",
                 *jvm_args,

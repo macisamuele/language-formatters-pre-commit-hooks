@@ -1,6 +1,5 @@
 import argparse
 import sys
-import typing
 from argparse import Namespace
 
 import requests
@@ -16,25 +15,20 @@ from language_formatters_pre_commit_hooks.utils import run_command
 
 
 def _download_google_java_formatter_jar(version: str) -> str:  # pragma: no cover
-    def get_urls(_version: str) -> typing.List[str]:
+    def get_urls(_version: str) -> list[str]:
         # Links extracted from https://github.com/google/google-java-format/
         return [
-            "https://github.com/google/google-java-format/releases/download/"
-            "v{version}/google-java-format-{version}-all-deps.jar".format(
-                version=_version,
-            ),
+            f"https://github.com/google/google-java-format/releases/download/v{_version}/google-java-format-{_version}-all-deps.jar",
             # Versions older than 1.10 have a different template
             "https://github.com/google/google-java-format/releases/download/"
-            "google-java-format-{version}/google-java-format-{version}-all-deps.jar".format(
-                version=_version,
-            ),
+            f"google-java-format-{_version}/google-java-format-{_version}-all-deps.jar",
         ]
 
     possible_urls = get_urls(version)
     try:
         for url_to_download in possible_urls:
             try:
-                return download_url(url_to_download, "google-java-formatter{version}.jar".format(version=version))
+                return download_url(url_to_download, f"google-java-formatter{version}.jar")
             except requests.HTTPError as e:
                 if e.response is None or e.response.status_code != 404:
                     # If the url was not found then move forward with the next links
@@ -48,24 +42,21 @@ def _download_google_java_formatter_jar(version: str) -> str:  # pragma: no cove
                 urls=", ".join(possible_urls),
                 version=version,
             ),
-        )
+        ) from None
 
 
 def _download_palantir_java_formatter_jar(version: str) -> str:  # pragma: no cover
-    def get_urls(_version: str) -> typing.List[str]:
+    def get_urls(_version: str) -> list[str]:
         # Links extracted from https://github.com/jsonschema2dataclass/palantir-cli
         return [
-            "https://github.com/jsonschema2dataclass/palantir-cli/releases/download/"
-            "{version}/palantir-cli-{version}-standalone.jar".format(
-                version=_version,
-            ),
+            f"https://github.com/jsonschema2dataclass/palantir-cli/releases/download/{_version}/palantir-cli-{_version}-standalone.jar",
         ]
 
     possible_urls = get_urls(version)
     try:
         for url_to_download in possible_urls:
             try:
-                return download_url(url_to_download, "palantir-java-formatter{version}.jar".format(version=version))
+                return download_url(url_to_download, f"palantir-java-formatter{version}.jar")
             except requests.HTTPError as e:
                 if e.response is None or e.response.status_code != 404:
                     # If the url was not found then move forward with the next links
@@ -79,11 +70,11 @@ def _download_palantir_java_formatter_jar(version: str) -> str:  # pragma: no co
                 urls=", ".join(possible_urls),
                 version=version,
             ),
-        )
+        ) from None
 
 
 @java_required
-def pretty_format_java(argv: typing.Optional[typing.List[str]] = None) -> int:
+def pretty_format_java(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     google_formatter = parser.add_mutually_exclusive_group()
     google_formatter.add_argument(
@@ -96,7 +87,11 @@ def pretty_format_java(argv: typing.Optional[typing.List[str]] = None) -> int:
         "--google-java-formatter-jar",
         dest="google_java_formatter_jar",
         default=None,
-        help="Path to Google Java Formatter jar file. Will be downloaded if not defined. Note that --google-java-formatter-version will be ignored if this parameter is defined (default: %(default)).",
+        help=(
+            "Path to Google Java Formatter jar file. Will be downloaded if not defined."
+            + " Note that --google-java-formatter-version will be ignored if this parameter is defined"
+            + " (default: %(default))."
+        ),
     )
     palantir_formatter = parser.add_mutually_exclusive_group()
     palantir_formatter.add_argument(
@@ -109,7 +104,11 @@ def pretty_format_java(argv: typing.Optional[typing.List[str]] = None) -> int:
         "--palantir-java-formatter-jar",
         dest="palantir_java_formatter_jar",
         default=None,
-        help="Path to Palantir Java Formatter jar file. Will be downloaded if not defined. Note that --palantir-java-formatter-version will be ignored if this parameter is defined (default: %(default)).",
+        help=(
+            "Path to Palantir Java Formatter jar file. Will be downloaded if not defined."
+            + " Note that --palantir-java-formatter-version will be ignored if this parameter is defined"
+            + " (default: %(default))."
+        ),
     )
     parser.add_argument(
         "--palantir",

@@ -31,7 +31,7 @@ def bump_release(github_project, tool_name):
     def call(*args):
         print(f"Executing: {args}")
         try:
-            subprocess.check_call(args=args, stdout=subprocess.PIPE)  # nosec: disable=B603
+            subprocess.check_call(args=args, stdout=subprocess.PIPE)  # nosec: disable=B603  # noqa: S603
         except subprocess.CalledProcessError as e:
             print(f"Failed to run {args}\nstdout: {e.stdout}\nstderr: {e.stderr}", file=sys.stderr)
             raise

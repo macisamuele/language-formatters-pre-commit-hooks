@@ -6,7 +6,6 @@ from packaging.version import Version
 
 from language_formatters_pre_commit_hooks.utils import run_command
 
-
 F = typing.TypeVar("F", bound=typing.Callable[..., int])
 
 
@@ -24,12 +23,9 @@ class ToolNotInstalled(RuntimeError):
 
     def __str__(self) -> str:
         return str(
-            "{tool_name} is required to run this pre-commit hook.\n"
+            f"{self.tool_name} is required to run this pre-commit hook.\n"
             "Make sure that you have it installed and available on your path.\n"
-            "Download/Install URL: {download_install_url}".format(
-                tool_name=self.tool_name,
-                download_install_url=self.download_install_url,
-            )
+            f"Download/Install URL: {self.download_install_url}"
         )
 
 
@@ -37,9 +33,9 @@ class _ToolRequired:
     def __init__(
         self,
         tool_name: str,
-        check_command: typing.Callable[[typing.Optional[typing.Mapping[str, typing.Any]]], bool],
+        check_command: typing.Callable[[typing.Mapping[str, typing.Any] | None], bool],
         download_install_url: str,
-        extras: typing.Optional[typing.Mapping[str, typing.Any]] = None,
+        extras: typing.Mapping[str, typing.Any] | None = None,
     ) -> None:
         self.tool_name = tool_name
         self.check_command = check_command
@@ -135,10 +131,7 @@ def assert_max_jdk_version(version: Version, *, inclusive: bool = False) -> None
     :raises ToolNotInstalled: if `java` binary is found in the path but the JDK version does not
         respect the max version requirement
     """
-    if inclusive:
-        tool_name = f"JRE: version <= {version}"
-    else:
-        tool_name = f"JRE: version < {version}"
+    tool_name = f"JRE: version <= {version}" if inclusive else f"JRE: version < {version}"
 
     _ToolRequired(
         tool_name=tool_name,
