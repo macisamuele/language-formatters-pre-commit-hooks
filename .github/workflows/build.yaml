@@ -10,6 +10,13 @@ on:
     branches:
     - '*'
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 jobs:
   build:
     strategy:
@@ -61,7 +68,7 @@ jobs:
       if: ${{ success() }}
       uses: codecov/codecov-action@v7
       with:
-        env_vars: OS,GOLANG_VERSION,JAVA_VERSION,OS,PYTHON_VERSION,RUST_VERSION
+        env_vars: OS,GOLANG_VERSION,JAVA_VERSION,PYTHON_VERSION,RUST_VERSION
 
   precommit:
     runs-on: ubuntu-latest
