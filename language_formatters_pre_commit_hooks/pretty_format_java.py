@@ -1,6 +1,7 @@
 import argparse
 import sys
 import typing
+from argparse import Namespace
 
 import requests
 from packaging.version import Version
@@ -144,7 +145,7 @@ def pretty_format_java(argv: typing.Optional[typing.List[str]] = None) -> int:
         return format_google(args)
 
 
-def format_google(args):
+def format_google(args: Namespace) -> int:
     # Google Java Formatter 1.10+ does support Java 16+, before that version
     # the tool can only be executed on Java up to version 15.
     # Context: https://github.com/google/google-java-format/releases/tag/v1.10.0
@@ -206,7 +207,7 @@ def format_google(args):
     return 0 if status == 0 else 1
 
 
-def format_palantir(args):
+def format_palantir(args: Namespace) -> int:
     # Palantir Java Formatter starting from 2.0.0 does not support Java 1.8,
     # before that version the tool can only be executed on Java up to version 20.
     # Context: https://github.com/palantir/palantir-java-format/releases/tag/v2.0.0

@@ -142,7 +142,7 @@ def run_ktfmt(
     return return_code
 
 
-def run_ktlint(jar: str, checksum: typing.Optional[str], filenames: typing.Iterable[str], autofix: bool):
+def run_ktlint(jar: str, checksum: typing.Optional[str], filenames: typing.Iterable[str], autofix: bool) -> int:
     if checksum and not does_checksum_match(jar, checksum):
         return 1
 

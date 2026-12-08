@@ -22,9 +22,9 @@ jobs:
       with:
         python-version: '3.14'
     - name: Install Python dependencies
-      run: pip install setuptools wheel
+      run: pip install build
     - name: Create a Wheel file and source distribution
-      run: python setup.py sdist bdist_wheel
+      run: python -m build
     - name: Publish distribution package to PyPI
       uses: pypa/gh-action-pypi-publish@release/v1
       with:

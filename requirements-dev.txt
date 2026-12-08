@@ -3,6 +3,4 @@ coverage
 mypy
 pre-commit
 pytest
-twine
 types-requests
-types-setuptools

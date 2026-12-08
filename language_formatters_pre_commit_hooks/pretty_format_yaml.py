@@ -83,7 +83,7 @@ def pretty_format_yaml(argv: typing.Optional[typing.List[str]] = None) -> int:
     yaml.indent(mapping=args.indent, sequence=args.indent + args.offset, offset=args.offset)
     yaml.preserve_quotes = args.preserve_quotes
     # Prevent ruamel.yaml to wrap yaml lines
-    yaml.width = args.line_width  # type: ignore  # mypy recognise yaml.width as None
+    yaml.width = args.line_width  # mypy recognise yaml.width as None
 
     separator = "---\n"
 

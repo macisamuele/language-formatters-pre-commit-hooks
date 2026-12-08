@@ -62,8 +62,8 @@ repos:
   - id: mypy
     exclude: ^(\.github/workflows/bump_external_releases\.py)$
     additional_dependencies:
+    - pytest
     - types-requests
-    - types-setuptools
 - repo: https://github.com/PyCQA/bandit
   rev: 1.9.2
   hooks:
