@@ -26,7 +26,7 @@ def undecorate_function(func: F) -> typing.Generator[F, None, None]:
 
 
 class UnexpectedStatusCode(Exception):
-    def __init__(self, parameters: typing.List[str], expected_status_code: int, actual_status_code: int) -> None:
+    def __init__(self, parameters: list[str], expected_status_code: int, actual_status_code: int) -> None:
         super().__init__()
         self.parameters = parameters
         self.expected_status_code = expected_status_code
@@ -42,10 +42,10 @@ class UnexpectedStatusCode(Exception):
 
 def run_autofix_test(
     tmpdir: py.path.local,
-    method: typing.Callable[[typing.List[str]], int],
+    method: typing.Callable[[list[str]], int],
     not_pretty_formatted_path: str,
     formatted_path: str,
-    extra_parameters: typing.Optional[typing.List[str]] = None,
+    extra_parameters: list[str] | None = None,
 ) -> None:
     extra_parameters = [] if extra_parameters is None else extra_parameters
     tmpdir.mkdir("src")

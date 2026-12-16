@@ -26,14 +26,14 @@ jobs:
     - name: Bump External Releases (tool)
       run: |
         python .github/workflows/bump_external_releases.py
-        echo "::set-env GIT_SHA=$(git rev-parse HEAD)"
+        echo "GIT_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
     - name: Create Pull Request
       id: cpr
       if: ${{ env.GIT_SHA != github.sha }}
       uses: peter-evans/create-pull-request@v8
       with:
         token: ${{ secrets.REPO_TOKEN }}
-        title: '[Automated PR] Bump external tools (KTLint, Google Java Formatter, ktfmt, Pantlir)'
+        title: '[Automated PR] Bump external tools (KTLint, Google Java Formatter, ktfmt, Palantir)'
         body: |
           *Auto-generated* by [bump-releases](https://github.com/macisamuele/language-formatters-pre-commit-hooks/actions/workflows/bump-releases.yaml)
         assignees: macisamuele

@@ -14,7 +14,7 @@ def pytest_addoption(parser):
     parser.addoption(
         "--run-integration",
         action="store_true",
-        default=True if _is_running_in_ci() else False,
+        default=bool(_is_running_in_ci()),
         help="Run integration tests (aka. download external resources)",
     )
 
@@ -35,18 +35,21 @@ def pytest_collection_modifyitems(config, items):
 
 @pytest.fixture
 def ensure_download_possible(tmpdir: py.path.local) -> typing.Generator[None, None, None]:
-    with patch.dict(
-        os.environ,
-        {
-            # Patch PRE_COMMIT_HOME using a temporary directory to ensure that
-            # we do actually download the pointed JAR
-            "PRE_COMMIT_HOME": tmpdir.realpath().strpath,
-        },
-    ), patch(
-        # Mock copyfileobj such that we don't really download all the content
-        # after all we do care only about being able to start receiving the file
-        # because it would be sufficient to prove that the path is correct
-        "language_formatters_pre_commit_hooks.utils.shutil.copyfileobj",
-        autospec=True,
+    with (
+        patch.dict(
+            os.environ,
+            {
+                # Patch PRE_COMMIT_HOME using a temporary directory to ensure that
+                # we do actually download the pointed JAR
+                "PRE_COMMIT_HOME": tmpdir.realpath().strpath,
+            },
+        ),
+        patch(
+            # Mock copyfileobj such that we don't really download all the content
+            # after all we do care only about being able to start receiving the file
+            # because it would be sufficient to prove that the path is correct
+            "language_formatters_pre_commit_hooks.utils.shutil.copyfileobj",
+            autospec=True,
+        ),
     ):
         yield

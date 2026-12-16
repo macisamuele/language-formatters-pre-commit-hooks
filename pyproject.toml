@@ -1,0 +1,132 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "language_formatters_pre_commit_hooks"
+version = "2.16.0"
+description = "List of pre-commit hooks meant to format your source code."
+authors = [
+    { name = "Samuele Maci", email = "macisamuele@gmail.com" },
+]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+]
+dependencies = [
+    "config_formatter",
+    "packaging",
+    "requests",
+    "ruamel.yaml",
+    "toml-sort>=0.22.0",  # 0.22.0 introduces specific prettification configs (ie. SortConfiguration)
+]
+dynamic = ["readme"]
+
+[project.urls]
+Homepage = "https://github.com/macisamuele/language-formatters-pre-commit-hooks"
+Repository = "https://github.com/macisamuele/language-formatters-pre-commit-hooks"
+
+[project.scripts]
+pretty-format-golang = "language_formatters_pre_commit_hooks.pretty_format_golang:pretty_format_golang"
+pretty-format-java = "language_formatters_pre_commit_hooks.pretty_format_java:pretty_format_java"
+pretty-format-kotlin = "language_formatters_pre_commit_hooks.pretty_format_kotlin:pretty_format_kotlin"
+pretty-format-ini = "language_formatters_pre_commit_hooks.pretty_format_ini:pretty_format_ini"
+pretty-format-rust = "language_formatters_pre_commit_hooks.pretty_format_rust:pretty_format_rust"
+pretty-format-toml = "language_formatters_pre_commit_hooks.pretty_format_toml:pretty_format_toml"
+pretty-format-yaml = "language_formatters_pre_commit_hooks.pretty_format_yaml:pretty_format_yaml"
+
+[tool.setuptools.dynamic]
+readme = { file = ["README.md", "CHANGELOG.md"], content-type = "text/markdown" }
+
+[tool.setuptools.packages.find]
+exclude = ["tests*", "testing*"]
+
+[tool.setuptools.package-data]
+language_formatters_pre_commit_hooks = [
+    "google_java_formatter.version",
+    "palantir.version",
+    "ktlint.version",
+    "ktfmt.version",
+]
+
+[tool.ruff]
+line-length = 141
+target-version = "py311"
+extend-exclude = ["test-data"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "SIM",  # flake8-simplify
+    "S",    # flake8-bandit
+]
+ignore = ["E203", "E266", "F403"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S"]
+
+[tool.ruff.format]
+quote-style = "double"
+docstring-code-format = true
+
+[tool.ruff.lint.isort]
+force-single-line = true
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_redundant_casts = true
+warn_unused_configs = true
+check_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_subclassing_any = true
+disallow_untyped_calls = false
+disallow_untyped_decorators = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+warn_return_any = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-vv"
+
+[tool.coverage.run]
+source = ["language_formatters_pre_commit_hooks/"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = true
+exclude_lines = [
+    "pass",
+    "def __repr__",
+    "except [^ ]+ as ignore:",
+    "if __name__ == .__main__.:",
+    "if getattr\\(typing, \"TYPE_CHECKING\", False\\):",
+    "if typing.TYPE_CHECKING:",
+    "pragma: no cover",
+    "raise AssertionError",
+    "raise NotImplementedError",
+]

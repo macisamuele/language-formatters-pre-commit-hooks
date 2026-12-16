@@ -1,13 +1,12 @@
 import argparse
 import sys
-import typing
 
 from language_formatters_pre_commit_hooks.pre_conditions import rust_required
 from language_formatters_pre_commit_hooks.utils import run_command
 
 
 @rust_required
-def pretty_format_rust(argv: typing.Optional[typing.List[str]] = None) -> int:
+def pretty_format_rust(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--autofix",

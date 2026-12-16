@@ -11,7 +11,7 @@ ifndef EDITOR
 	endif
 endif
 
-venv: requirements-dev.txt setup.py setup.cfg
+venv: requirements-dev.txt pyproject.toml
 	deactivate || true
 	rm -rf venv/  # Ensure that venv does not exist
 	tox -e venv
@@ -37,10 +37,10 @@ ifneq ($(shell git rev-parse --abbrev-ref HEAD),master)
 	$(error `make release` could be execute only on master branch)
 endif
 	echo "Running tests for extra safety"
-	sed -ri "s/^(version = ).*/\1${NEXT_VERSION}/" setup.cfg
+	sed -ri "s/^(version = ).*/\1\"${NEXT_VERSION}\"/" pyproject.toml
 	sed -ri "s/^(=+)$$/\1\n\n${NEXT_VERSION} ($$(date "+%Y-%m-%d"))\n------------------\n- TODO: add notes/" CHANGELOG.md
 	${EDITOR} CHANGELOG.md
-	git add --patch setup.cfg CHANGELOG.md
+	git add --patch pyproject.toml CHANGELOG.md
 	git commit -m "Release version ${NEXT_VERSION}"
 	git tag "v${NEXT_VERSION}"
 	git push origin --atomic master "v${NEXT_VERSION}"

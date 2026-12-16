@@ -10,6 +10,13 @@ on:
     branches:
     - '*'
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 jobs:
   build:
     strategy:
@@ -17,9 +24,9 @@ jobs:
       matrix:
         os: [macos-latest, ubuntu-latest, windows-latest]
 
-        golang_version: [1.22.5]
-        java_version: ['21']
-        python_version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        golang_version: [1.27.4]
+        java_version: ['25']
+        python_version: ['3.11', '3.12', '3.13', '3.14', '3.15']
         rust_version: [stable]
 
     env:
@@ -45,9 +52,9 @@ jobs:
         toolchain: ${{ matrix.rust_version }}
         components: rustfmt
     - name: Setup Java
-      uses: actions/setup-java@v5.7.0
+      uses: actions/setup-java@v6
       with:
-        distribution: adopt
+        distribution: temurin
         java-version: ${{ matrix.java_version }}
     - name: Set up Go
       uses: actions/setup-go@v7
@@ -61,7 +68,7 @@ jobs:
       if: ${{ success() }}
       uses: codecov/codecov-action@v7
       with:
-        env_vars: OS,GOLANG_VERSION,JAVA_VERSION,OS,PYTHON_VERSION,RUST_VERSION
+        env_vars: OS,GOLANG_VERSION,JAVA_VERSION,PYTHON_VERSION,RUST_VERSION
 
   precommit:
     runs-on: ubuntu-latest
