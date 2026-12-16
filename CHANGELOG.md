@@ -1,6 +1,15 @@
 Changelog
 =========
 
+2.17.0 (2026-12-16)
+-------------------
+- Drop Python 3.10 support, add Python 3.15 support
+- Guard `google-java-format < 1.27.0` on JDK 25+
+- Update GoogleJavaFormatter to 1.37.0, ktfmt to 0.64, palantir to 2.102.0
+- [internal] Migrate packaging and tool configuration to `pyproject.toml`
+- [internal] Adopt `ruff` for linting and formatting
+- [internal] Update pre-commit hooks and GitHub Actions workflows
+
 2.16.0 (2026-01-11)
 -------------------
 - Drop Python 3.8 support, add Python 3.11, 3.13 and 3.14 support

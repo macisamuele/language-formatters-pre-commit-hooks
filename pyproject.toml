@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "language_formatters_pre_commit_hooks"
-version = "2.16.0"
+version = "2.17.0"
 description = "List of pre-commit hooks meant to format your source code."
 authors = [
     { name = "Samuele Maci", email = "macisamuele@gmail.com" },
