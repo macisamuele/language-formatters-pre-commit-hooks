@@ -27,12 +27,13 @@ def _download_ktlint_formatter_jar(version: str) -> str:  # pragma: no cover
 
 
 def _download_ktfmt_formatter_jar(version: str) -> str:  # pragma: no cover
-    major, minor = map(int, version.split("."))
     # In version 0.55, ktfmt change the naming of the far jar from `-jar-with-dependencies.jar` to `-with-dependencies.jar`.
     if Version(version) < Version("0.55"):
         url = f"https://repo1.maven.org/maven2/com/facebook/ktfmt/{version}/ktfmt-{version}-jar-with-dependencies.jar"
-    else:
+    elif Version(version) < Version("0.65"):
         url = f"https://repo1.maven.org/maven2/com/facebook/ktfmt/{version}/ktfmt-{version}-with-dependencies.jar"
+    else:
+        url = f"https://github.com/Kotlin/ktfmt/releases/download/v{version}/ktfmt-{version}-with-dependencies.jar"
 
     try:
         return download_url(url)
